@@ -13,6 +13,8 @@ class HistoryPage extends StatelessWidget {
     required this.onRefresh,
     required this.onAdd,
     required this.onEdit,
+    required this.onExport,
+    required this.exporting,
     super.key,
   });
 
@@ -22,6 +24,8 @@ class HistoryPage extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final VoidCallback onAdd;
   final ValueChanged<SleepRecord> onEdit;
+  final VoidCallback onExport;
+  final bool exporting;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +64,12 @@ class HistoryPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _HistoryHeader(records: records, onAdd: onAdd),
+                _HistoryHeader(
+                  records: records,
+                  onAdd: onAdd,
+                  onExport: onExport,
+                  exporting: exporting,
+                ),
                 const SizedBox(height: 24),
                 for (var index = 0; index < records.length; index++) ...[
                   _HistoryTile(
@@ -79,10 +88,17 @@ class HistoryPage extends StatelessWidget {
 }
 
 class _HistoryHeader extends StatelessWidget {
-  const _HistoryHeader({required this.records, required this.onAdd});
+  const _HistoryHeader({
+    required this.records,
+    required this.onAdd,
+    required this.onExport,
+    required this.exporting,
+  });
 
   final List<SleepRecord> records;
   final VoidCallback onAdd;
+  final VoidCallback onExport;
+  final bool exporting;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +134,16 @@ class _HistoryHeader extends StatelessWidget {
               label: 'A 级天数',
               value: '${summary.aGradeDays} 天',
               icon: Icons.stars_rounded,
+            ),
+            OutlinedButton.icon(
+              onPressed: exporting ? null : onExport,
+              icon: exporting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.file_download_outlined),
+              label: Text(exporting ? '正在导出' : '导出 CSV'),
             ),
             FilledButton.icon(
               onPressed: onAdd,

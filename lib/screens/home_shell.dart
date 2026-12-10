@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/sleep_csv_exporter.dart';
 import '../data/sleep_repository.dart';
 import '../models/sleep_record.dart';
 import '../theme/app_theme.dart';
@@ -22,6 +23,7 @@ class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   List<SleepRecord> _records = const [];
   bool _loading = true;
+  bool _exporting = false;
   Object? _error;
 
   @override
@@ -84,6 +86,30 @@ class _HomeShellState extends State<HomeShell> {
     _openRecordForm(record: todayRecord, date: today);
   }
 
+  Future<void> _exportCsv() async {
+    if (_records.isEmpty || _exporting) return;
+    setState(() => _exporting = true);
+    try {
+      final target = await SleepCsvExporter.save(_records);
+      if (!mounted || target == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            target.startsWith('content://') ? 'CSV 已导出' : 'CSV 已导出：$target',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('导出失败：$error')));
+    } finally {
+      if (mounted) {
+        setState(() => _exporting = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -97,6 +123,8 @@ class _HomeShellState extends State<HomeShell> {
             onRefresh: _loadRecords,
             onAddToday: _openToday,
             onEdit: (record) => _openRecordForm(record: record),
+            onExport: _exportCsv,
+            exporting: _exporting,
             onShowHistory: () => setState(() => _selectedIndex = 1),
           ),
           HistoryPage(
@@ -106,6 +134,8 @@ class _HomeShellState extends State<HomeShell> {
             onRefresh: _loadRecords,
             onAdd: _openToday,
             onEdit: (record) => _openRecordForm(record: record),
+            onExport: _exportCsv,
+            exporting: _exporting,
           ),
           InsightsPage(
             records: _records,
@@ -159,7 +189,11 @@ class _HomeShellState extends State<HomeShell> {
                     ),
                   ],
                 )
-              : IndexedStack(index: _selectedIndex, children: pages),
+              : SafeArea(
+                  key: const ValueKey('mobile-content-safe-area'),
+                  bottom: false,
+                  child: IndexedStack(index: _selectedIndex, children: pages),
+                ),
           bottomNavigationBar: useRail
               ? null
               : NavigationBar(

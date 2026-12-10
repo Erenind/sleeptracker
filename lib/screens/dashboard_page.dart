@@ -13,6 +13,8 @@ class DashboardPage extends StatelessWidget {
     required this.onRefresh,
     required this.onAddToday,
     required this.onEdit,
+    required this.onExport,
+    required this.exporting,
     required this.onShowHistory,
     super.key,
   });
@@ -23,6 +25,8 @@ class DashboardPage extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final VoidCallback onAddToday;
   final ValueChanged<SleepRecord> onEdit;
+  final VoidCallback onExport;
+  final bool exporting;
   final VoidCallback onShowHistory;
 
   @override
@@ -59,7 +63,13 @@ class DashboardPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Header(onAddToday: onAddToday, hasToday: todayRecord != null),
+              _Header(
+                onAddToday: onAddToday,
+                onExport: onExport,
+                hasRecords: records.isNotEmpty,
+                exporting: exporting,
+                hasToday: todayRecord != null,
+              ),
               const SizedBox(height: 28),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -103,9 +113,18 @@ class DashboardPage extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onAddToday, required this.hasToday});
+  const _Header({
+    required this.onAddToday,
+    required this.onExport,
+    required this.hasRecords,
+    required this.exporting,
+    required this.hasToday,
+  });
 
   final VoidCallback onAddToday;
+  final VoidCallback onExport;
+  final bool hasRecords;
+  final bool exporting;
   final bool hasToday;
 
   @override
@@ -139,10 +158,26 @@ class _Header extends StatelessWidget {
             ),
           ],
         ),
-        FilledButton.icon(
-          onPressed: onAddToday,
-          icon: Icon(hasToday ? Icons.edit_rounded : Icons.add_rounded),
-          label: Text(hasToday ? '编辑今日记录' : '记录今日睡眠'),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            OutlinedButton.icon(
+              onPressed: hasRecords && !exporting ? onExport : null,
+              icon: exporting
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.file_download_outlined),
+              label: Text(exporting ? '正在导出' : '导出 CSV'),
+            ),
+            FilledButton.icon(
+              onPressed: onAddToday,
+              icon: Icon(hasToday ? Icons.edit_rounded : Icons.add_rounded),
+              label: Text(hasToday ? '编辑今日记录' : '记录今日睡眠'),
+            ),
+          ],
         ),
       ],
     );
