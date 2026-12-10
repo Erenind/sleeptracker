@@ -1,0 +1,26 @@
+plugins {
+    id 'java-gradle-plugin'
+}
+
+group = 'dev.flutter.plugin'
+version = '1.0.0'
+
+gradlePlugin {
+    plugins {
+        flutterPlugin {
+            id = 'dev.flutter.flutter-gradle-plugin'
+            implementationClass = 'com.flutter.gradle.FlutterPlugin'
+        }
+        flutterAppPluginLoaderPlugin {
+            id = 'dev.flutter.flutter-plugin-loader'
+            implementationClass = 'com.flutter.gradle.FlutterAppPluginLoaderPlugin'
+        }
+    }
+}
+
+dependencies {
+    implementation files('prebuilt/gradle-1.0.0.jar')
+    implementation 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.4.0'
+    compileOnly 'com.android.tools.build:gradle:8.11.1'
+}
